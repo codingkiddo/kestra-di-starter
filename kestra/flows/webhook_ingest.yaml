@@ -1,0 +1,15 @@
+id: webhook_ingest
+namespace: com.codingkiddo.ops
+description: |
+  Trigger this flow via a webhook. The request body & headers are available via `trigger.*`.
+
+tasks:
+  - id: log_body
+    type: io.kestra.plugin.core.log.Log
+    message: "{{ trigger.body | json }}"
+
+triggers:
+  - id: webhook
+    type: io.kestra.plugin.core.trigger.Webhook
+    # For dev you can hardcode a key; in real use, store it as a secret and reference {{ secret('WEBHOOK_KEY') }}
+    key: "DEV_ONLY_DEMO_KEY_CHANGE_ME"

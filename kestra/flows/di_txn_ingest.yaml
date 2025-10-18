@@ -1,0 +1,26 @@
+id: di_txn_ingest
+namespace: com.codingkiddo.deviceintelligence
+description: |
+  Consume JSON messages from the `device.transactions` topic (Redpanda/Kafka)
+  and POST them to an HTTP endpoint (replace ingest-mock with your Spring Boot service).
+
+tasks:
+  - id: post_to_ingest
+    type: io.kestra.plugin.core.http.Request
+    uri: http://ingest-mock:8080/di/ingest
+    method: POST
+    contentType: application/json
+    body: "{{ trigger.value | json }}"
+    timeout: PT10S
+
+triggers:
+  - id: on_txn
+    type: io.kestra.plugin.kafka.RealtimeTrigger
+    groupId: di-txn-consumers
+    topic: device.transactions
+    properties:
+      bootstrap.servers: redpanda-0:9092
+      enable.auto.commit: "true"
+      auto.offset.reset: earliest
+    serdeProperties:
+      valueDeserializer: JSON
